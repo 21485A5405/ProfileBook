@@ -1,30 +1,30 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Group } from '../models/group';
 import { environment } from '../../environments/environment';
+
 @Injectable({
   providedIn: 'root'
 })
 export class GroupService {
-  private apiUrl = 'https://localhost:5178/api/Groups';
+  private apiUrl = `${environment.apiUrl}/Groups`;
 
   constructor(private http: HttpClient) { }
 
-  // Perfect match with your backend!
-  getGroups(): Observable<Group[]> {
-    return this.http.get<Group[]>(this.apiUrl);
+  // Create a group (Admin only)
+  createGroup(groupName: string): Observable<any> {
+    return this.http.post(this.apiUrl, JSON.stringify(groupName), {
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 
-  createGroup(group: { groupName: string }): Observable<Group> {
-    return this.http.post<Group>(this.apiUrl, group);
-  }
-
-  addMemberToGroup(groupId: number, userId: number): Observable<any> {
+  // Add member to group (Admin only)
+  addMember(groupId: number, userId: number): Observable<any> {
     return this.http.post(`${this.apiUrl}/${groupId}/members/${userId}`, {});
   }
 
-  removeMemberFromGroup(groupId: number, userId: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${groupId}/members/${userId}`);
+  // Get all groups (Admin only)
+  getAllGroups(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl);
   }
 }

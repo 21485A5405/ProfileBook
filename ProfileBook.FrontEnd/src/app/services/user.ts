@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient  } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';  
 import { User } from '../models/user';
 import { environment } from '../../environments/environment';
@@ -8,57 +8,32 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class UserService {
-  private apiUrl = 'https://localhost:5178/api/Users';
+  private apiUrl = `${environment.apiUrl}/Users`;
 
   constructor(private http: HttpClient) { }
 
-  getUserProfile(userId: number): Observable<User> {
-    // You might need to adjust this based on your actual endpoint
-    return this.http.get<User>(`${this.apiUrl}/${userId}`);
+  searchUsers(query: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/search?q=${query}`);
   }
 
-  updateUserProfile(userId: number, userData: any): Observable<any> {
-    // Adjust based on your API
-    return this.http.put(`${this.apiUrl}/${userId}`, userData);
+  uploadProfileImage(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post(`${this.apiUrl}/upload-profile`, formData);
   }
 
-  searchUsers(query: string): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/search?query=${query}`);
-  }
-
-  getAllUsers(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/all`);
+  // Admin endpoints
+  getAllUsers(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/all`);
   }
 
   updateUserRole(userId: number, role: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${userId}/role`, { role });
+    return this.http.put(`${this.apiUrl}/${userId}/role`, JSON.stringify(role), {
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 
   deleteUser(userId: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${userId}`);
   }
-
-  uploadProfileImage(userId: number, image: File): Observable<any> {
-    const formData = new FormData();
-    formData.append('image', image);
-    return this.http.post(`${this.apiUrl}/upload-profile`, formData);
-  }
-
-  followUser(userId: number, targetUserId: number): Observable<any> {
-    return this.http.post(`${this.apiUrl}/${targetUserId}/follow`, {});
-  }
-
-  unfollowUser(userId: number, targetUserId: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${targetUserId}/follow`);
-  }
-
-  getUserFollowers(userId: number): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/${userId}/followers`);
-  }
-
-  getUserFollowing(userId: number): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/${userId}/following`);
-  }
-
-
 }

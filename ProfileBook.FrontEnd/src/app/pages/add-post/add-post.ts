@@ -30,10 +30,7 @@ onSubmit(): void {
   this.isSubmitting = true;
   this.message = 'Submitting your post for approval...';
 
-  this.postService.addPost({ 
-    content: this.postContent, 
-    image: null
-  }).subscribe({
+  this.postService.createPost(this.postContent).subscribe({
     next: (response) => {
       this.message = 'Post submitted successfully! Waiting for admin approval.';
       this.postContent = '';

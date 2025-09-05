@@ -1,9 +1,12 @@
 export interface Report {
   reportId: number;
-  reportedUserId: number;
-  reportingUserId: number;
-  reportedUserName?: string;
-  reportingUserName?: string;
   reason: string;
-  timestamp: string;
+  timeStamp: string;
+  reported: string; // Username of reported user
+  by: string; // Username of reporting user
+}
+
+export interface ReportCreateDto {
+  ReportedUserId: number;
+  Reason: string;
 }

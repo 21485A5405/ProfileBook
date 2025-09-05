@@ -1,4 +1,4 @@
-import { Component ,OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Admin } from '../../services/admin';
@@ -11,7 +11,7 @@ import { Group } from '../../models/group';
   templateUrl: './group-management.html',
   styleUrl: './group-management.css'
 })
-export class GroupManagement  implements OnInit {
+export class GroupManagement implements OnInit {
   groups: Group[] = [];
   newGroupName = '';
   isLoading = true;
@@ -38,13 +38,7 @@ export class GroupManagement  implements OnInit {
   createGroup(): void {
     if (!this.newGroupName.trim()) return;
 
-    const newGroup: Group = {
-      groupId: 0,
-      groupName: this.newGroupName,
-      groupMembers: []
-    };
-
-    this.admin.createGroup(newGroup).subscribe({
+    this.admin.createGroup(this.newGroupName).subscribe({
       next: () => {
         this.newGroupName = '';
         this.loadGroups();
@@ -55,16 +49,21 @@ export class GroupManagement  implements OnInit {
     });
   }
 
+  addMemberToGroup(groupId: number, userId: number): void {
+    this.admin.addMemberToGroup(groupId, userId).subscribe({
+      next: () => {
+        this.loadGroups();
+      },
+      error: (error) => {
+        console.error('Error adding member to group:', error);
+      }
+    });
+  }
+
+  // Note: Backend doesn't have delete group endpoint
   // deleteGroup(groupId: number): void {
   //   if (confirm('Are you sure you want to delete this group?')) {
-  //     this.admin.deleteGroup(groupId).subscribe({
-  //       next: () => {
-  //         this.loadGroups();
-  //       },
-  //       error: (error) => {
-  //         console.error('Error deleting group:', error);
-  //       }
-  //     });
+  //     // Would need backend endpoint: DELETE /api/Groups/{id}
   //   }
   // }
 }

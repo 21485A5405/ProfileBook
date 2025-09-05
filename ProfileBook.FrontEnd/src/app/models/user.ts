@@ -1,8 +1,20 @@
 export interface User {
   userId: number;
   username: string;
-  email: string;
-  password?: string;
   role: string;
-  profileImage: string | null;
+  profileImage?: string;
+  postCount?: number;
+  joinedDate?: string;
+  createdAt?: string;
+}
+
+// DTOs for API requests
+export interface LoginDto {
+  Username: string;
+  Password: string;
+}
+
+export interface RegistrationDto {
+  Username: string;
+  Password: string;
 }

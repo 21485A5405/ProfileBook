@@ -1,43 +1,59 @@
-import { Component,Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Post } from '../../models/post';
-import { PostService } from '../../services/post';
+import { Post, Comment } from '../../models/post';
+import { LikeService } from '../../services/like';
+import { CommentService } from '../../services/comment';
+
 @Component({
   selector: 'app-post-card',
-  standalone:true,
-  imports: [CommonModule,FormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './post-card.html',
   styleUrl: './post-card.css'
 })
 export class PostCard {
-@Input() post!: Post; // Add this line - this defines the input property
+  @Input() post!: Post;
   showComments = false;
   newComment = '';
+  comments: Comment[] = [];
 
-  constructor(private postService: PostService) {}
+  constructor(
+    private likeService: LikeService,
+    private commentService: CommentService
+  ) {}
 
   onLike(): void {
-    this.postService.likePost(this.post.postId).subscribe({
-      next: () => {
-        this.post.isLiked = !this.post.isLiked;
-        this.post.likes += this.post.isLiked ? 1 : -1;
-      },
-      error: (error) => console.error('Like error:', error)
-    });
+    if (this.post.isLikedByCurrentUser) {
+      this.likeService.unlikePost(this.post.postId).subscribe({
+        next: () => {
+          this.post.isLikedByCurrentUser = false;
+          this.post.likeCount--;
+        },
+        error: (error) => console.error('Unlike error:', error)
+      });
+    } else {
+      this.likeService.likePost(this.post.postId).subscribe({
+        next: () => {
+          this.post.isLikedByCurrentUser = true;
+          this.post.likeCount++;
+        },
+        error: (error) => console.error('Like error:', error)
+      });
+    }
   }
 
   toggleComments(): void {
     this.showComments = !this.showComments;
-    if (this.showComments && this.post.comments.length === 0) {
+    if (this.showComments && this.comments.length === 0) {
       this.loadComments();
     }
   }
 
   loadComments(): void {
-    this.postService.getPostComments(this.post.postId).subscribe({
+    this.commentService.getPostComments(this.post.postId).subscribe({
       next: (comments) => {
-        this.post.comments = comments;
+        this.comments = comments;
       },
       error: (error) => console.error('Error loading comments:', error)
     });
@@ -46,12 +62,23 @@ export class PostCard {
   addComment(): void {
     if (!this.newComment.trim()) return;
 
-    this.postService.addComment(this.post.postId, this.newComment).subscribe({
+    this.commentService.createComment(this.post.postId, this.newComment).subscribe({
       next: (newComment) => {
-        this.post.comments.push(newComment);
+        this.comments.push(newComment);
+        this.post.commentCount++;
         this.newComment = '';
       },
       error: (error) => console.error('Error adding comment:', error)
+    });
+  }
+
+  deleteComment(commentId: number): void {
+    this.commentService.deleteComment(commentId).subscribe({
+      next: () => {
+        this.comments = this.comments.filter(c => c.id !== commentId);
+        this.post.commentCount--;
+      },
+      error: (error) => console.error('Error deleting comment:', error)
     });
   }
 }

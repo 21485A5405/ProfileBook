@@ -5,62 +5,59 @@ import { User } from '../models/user';
 import { Post } from '../models/post';
 import { Report } from '../models/report';
 import { Group } from '../models/group';
+import { UserService } from './user';
+import { PostService } from './post';
+import { ReportService } from './report';
+import { GroupService } from './group';
+
 @Injectable({
   providedIn: 'root'
 })
 export class Admin {
-    private apiUrl = 'https://localhost:5178/api/Admin';
-    constructor(private http: HttpClient) { }
+  constructor(
+    private userService: UserService,
+    private postService: PostService,
+    private reportService: ReportService,
+    private groupService: GroupService
+  ) { }
 
-  // User Management
-  getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/users`);
+  // User Management - delegate to UserService
+  getUsers(): Observable<any[]> {
+    return this.userService.getAllUsers();
   }
 
-  getUserById(userId: number): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/users/${userId}`);
-  }
-
-  createUser(user: User): Observable<User> {
-    return this.http.post<User>(`${this.apiUrl}/users`, user);
-  }
-
-  updateUser(userId: number, user: User): Observable<any> {
-    return this.http.put(`${this.apiUrl}/users/${userId}`, user);
+  updateUser(userId: number, role: string): Observable<any> {
+    return this.userService.updateUserRole(userId, role);
   }
 
   deleteUser(userId: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/users/${userId}`);
+    return this.userService.deleteUser(userId);
   }
 
-  // Post Management
-  getPendingPosts(): Observable<Post[]> {
-    return this.http.get<Post[]>(`${this.apiUrl}/posts/pending`);
-  }
-
+  // Post Management - delegate to PostService
   approvePost(postId: number): Observable<any> {
-    return this.http.put(`${this.apiUrl}/posts/${postId}/approve`, {});
+    return this.postService.updatePostStatus(postId, 'Approved');
   }
 
   rejectPost(postId: number): Observable<any> {
-    return this.http.put(`${this.apiUrl}/posts/${postId}/reject`, {});
+    return this.postService.updatePostStatus(postId, 'Rejected');
   }
 
-  // Report Management
-  getReportedUsers(): Observable<Report[]> {
-    return this.http.get<Report[]>(`${this.apiUrl}/reports`);
+  // Report Management - delegate to ReportService
+  getReportedUsers(): Observable<any[]> {
+    return this.reportService.getAllReports();
   }
 
-  resolveReport(reportId: number, action: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/reports/${reportId}/resolve`, { action });
+  // Group Management - delegate to GroupService
+  getGroups(): Observable<any[]> {
+    return this.groupService.getAllGroups();
   }
 
-  // Group Management
-  getGroups(): Observable<Group[]> {
-    return this.http.get<Group[]>(`${this.apiUrl}/groups`);
+  createGroup(groupName: string): Observable<any> {
+    return this.groupService.createGroup(groupName);
   }
 
-  createGroup(group: Group): Observable<Group> {
-    return this.http.post<Group>(`${this.apiUrl}/groups`, group);
+  addMemberToGroup(groupId: number, userId: number): Observable<any> {
+    return this.groupService.addMember(groupId, userId);
   }
 }

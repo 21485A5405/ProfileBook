@@ -1,14 +1,15 @@
-import { Component,OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router,RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { UserService } from '../../services/user';
 import { Auth } from '../../services/auth';
 import { User } from '../../models/user';
+
 @Component({
   selector: 'app-edit-profile',
-  standalone:true,
-  imports: [CommonModule,FormsModule,RouterModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './edit-profile.html',
   styleUrl: './edit-profile.css'
 })
@@ -16,10 +17,7 @@ export class EditProfile implements OnInit {
   user: User = {
     userId: 0,
     username: '',
-    email: '',
-    password: '',
-    role: 'User',
-    profileImage: null
+    role: 'User'
   };
   selectedFile: File | null = null;
   previewImage: string | null = null;
@@ -36,7 +34,7 @@ export class EditProfile implements OnInit {
     const currentUser = this.auth.getCurrentUser();
     if (currentUser) {
       this.user = { ...currentUser };
-      this.previewImage = currentUser.profileImage;
+      this.previewImage = currentUser.profileImage || null;
     }
   }
 
@@ -52,7 +50,7 @@ export class EditProfile implements OnInit {
   }
 
   onSubmit(): void {
-    if (!this.user.username || !this.user.email) {
+    if (!this.user.username) {
       this.message = 'Please fill in all required fields.';
       return;
     }
@@ -60,25 +58,32 @@ export class EditProfile implements OnInit {
     this.isSubmitting = true;
     this.message = 'Updating profile...';
 
-    this.userService.updateUserProfile(this.user.userId, {
-      username: this.user.username,
-      email: this.user.email,
-      profileImage: this.selectedFile
-    }).subscribe({
-      next: (updatedUser) => {
-        this.message = 'Profile updated successfully!';
-        this.isSubmitting = false;
-        localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-        setTimeout(() => this.router.navigate(['/profile']), 1500);
-      },
-      error: (error) => {
-        this.message = 'Error updating profile. Please try again.';
-        this.isSubmitting = false;
-        console.error(error);
-      }
-    });
+    // Only upload profile image for now since backend doesn't have user profile update endpoint
+    if (this.selectedFile) {
+      this.userService.uploadProfileImage(this.selectedFile).subscribe({
+        next: (response) => {
+          this.message = 'Profile image updated successfully!';
+          this.isSubmitting = false;
+          
+          // Update the user in local storage
+          const updatedUser = { ...this.user, profileImage: response.profileImage };
+          localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+          
+          setTimeout(() => this.router.navigate(['/user-profile']), 1500);
+        },
+        error: (error) => {
+          this.message = 'Error updating profile image. Please try again.';
+          this.isSubmitting = false;
+          console.error(error);
+        }
+      });
+    } else {
+      this.message = 'No changes to save. Backend doesn\'t support username updates yet.';
+      this.isSubmitting = false;
+    }
   }
-    onCancel(): void {
-    this.router.navigate(['/profile']);
+
+  onCancel(): void {
+    this.router.navigate(['/user-profile']);
   }
 }

@@ -1,7 +1,9 @@
-import { Component,OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common'; 
 import { Admin } from '../../services/admin';
+import { PostService } from '../../services/post';
 import { Post } from '../../models/post';
+
 @Component({
   selector: 'app-post-approval',
   standalone: true,
@@ -12,24 +14,24 @@ import { Post } from '../../models/post';
 export class PostApproval implements OnInit {
   pendingPosts: Post[] = [];
   isLoading = true;
+  errorMessage = '';
 
-  constructor(private admin: Admin) {}
+  constructor(
+    private admin: Admin,
+    private postService: PostService
+  ) {}
 
   ngOnInit(): void {
     this.loadPendingPosts();
   }
 
   loadPendingPosts(): void {
-    this.admin.getPendingPosts().subscribe({
-      next: (posts) => {
-        this.pendingPosts = posts;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Error loading pending posts:', error);
-        this.isLoading = false;
-      }
-    });
+    // Since backend doesn't have a pending posts endpoint, show message
+    this.isLoading = false;
+    this.errorMessage = 'Pending posts feature requires backend endpoint: GET /api/Posts/pending';
+    
+    // TODO: Once backend adds the pending posts endpoint, use:
+    // this.postService.getPendingPosts().subscribe({...});
   }
 
   approvePost(postId: number): void {

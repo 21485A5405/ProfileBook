@@ -1,6 +1,5 @@
 export interface Group {
   groupId: number;
   groupName: string;
-  groupMembers: number[];
-  memberNames?: string[];
+  members: string[]; // Array of usernames
 }

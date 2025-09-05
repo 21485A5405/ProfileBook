@@ -2,8 +2,11 @@ export interface Message {
   messageId: number;
   senderId: number;
   receiverId: number;
-  senderName?: string;
-  receiverName?: string;
   messageContent: string;
-  timestamp: string;
+  timeStamp: string;
+}
+
+export interface MessageCreateDto {
+  ReceiverId: number;
+  MessageContent: string;
 }

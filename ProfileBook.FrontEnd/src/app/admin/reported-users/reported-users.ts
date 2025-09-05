@@ -1,4 +1,4 @@
-import { Component,OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Admin } from '../../services/admin';
 import { Report } from '../../models/report';
@@ -11,8 +11,7 @@ import { Report } from '../../models/report';
   styleUrl: './reported-users.css'
 })
 export class ReportedUsers implements OnInit {
-
-   reports: Report[] = [];
+  reports: Report[] = [];
   isLoading = true;
 
   constructor(private admin: Admin) {}
@@ -34,14 +33,13 @@ export class ReportedUsers implements OnInit {
     });
   }
 
+  // Note: Backend doesn't have resolve report endpoint
+  // This would need to be added to the backend Reports controller
   resolveReport(reportId: number, action: string): void {
-    this.admin.resolveReport(reportId, action).subscribe({
-      next: () => {
-        this.reports = this.reports.filter(report => report.reportId !== reportId);
-      },
-      error: (error) => {
-        console.error('Error resolving report:', error);
-      }
-    });
+    console.log(`Would resolve report ${reportId} with action: ${action}`);
+    alert('Resolve report functionality requires backend endpoint: PUT /api/Reports/{id}/resolve');
+    
+    // TODO: Once backend adds the resolve endpoint, use:
+    // this.admin.resolveReport(reportId, action).subscribe({...});
   }
 }

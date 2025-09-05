@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';  
-import { Observable,tap } from 'rxjs';  
+import { Observable, tap } from 'rxjs';  
 import { User } from '../models/user';
 import { environment } from '../../environments/environment';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -12,7 +13,10 @@ export class Auth {
   constructor(private http: HttpClient) { }
 
   login(credentials: { username: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
+    return this.http.post(`${this.apiUrl}/login`, {
+      Username: credentials.username,
+      Password: credentials.password
+    }).pipe(
       tap((response: any) => {
         if (response.token && response.user) {
           localStorage.setItem('userToken', response.token);
@@ -22,8 +26,11 @@ export class Auth {
     );
   }
 
-  register(user: User): Observable<any> {
-    return this.http.post(`${this.apiUrl}/register`, user);
+  register(user: { username: string; password: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/register`, {
+      Username: user.username,
+      Password: user.password
+    });
   }
 
   isLoggedIn(): boolean {
@@ -38,6 +45,10 @@ export class Auth {
   getCurrentUser(): User | null {
     const userStr = localStorage.getItem('currentUser');
     return userStr ? JSON.parse(userStr) : null;
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('userToken');
   }
 
   isAdmin(): boolean {

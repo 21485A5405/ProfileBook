@@ -1,27 +1,30 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Comment } from '../models/post';
 import { environment } from '../../environments/environment';
+
 @Injectable({
   providedIn: 'root'
 })
 export class CommentService {
-  private apiUrl = 'https://localhost:5178/api/Comments';
+  private apiUrl = `${environment.apiUrl}/Comments`;
 
   constructor(private http: HttpClient) { }
 
-  getPostComments(postId: number): Observable<Comment[]> {
-    return this.http.get<Comment[]>(`${this.apiUrl}/post/${postId}`);
-  }
-
-  addComment(postId: number, content: string): Observable<Comment> {
-    return this.http.post<Comment>(this.apiUrl, {
-      postId: postId,
-      content: content
+  // Create a new comment
+  createComment(postId: number, content: string): Observable<any> {
+    return this.http.post(this.apiUrl, {
+      PostId: postId,
+      Content: content
     });
   }
 
+  // Get comments for a post
+  getPostComments(postId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/post/${postId}`);
+  }
+
+  // Delete a comment
   deleteComment(commentId: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${commentId}`);
   }
