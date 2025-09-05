@@ -5,7 +5,7 @@
     <input 
       type="text" 
       [(ngModel)]="searchQuery" 
-      placeholder="Search by username or email..."
+      placeholder="Search by username..."
       (input)="onSearch()"
       class="search-input">
     <button (click)="clearSearch()" class="btn btn-secondary">Clear</button>
@@ -26,11 +26,10 @@
       <img [src]="user.profileImage || 'assets/default-avatar.png'" alt="Profile" class="user-avatar">
       <div class="user-info">
         <h4>{{ user.username }}</h4>
-        <p>{{ user.email }}</p>
         <span class="user-role">{{ user.role }}</span>
       </div>
       <div class="user-actions">
-        <button [routerLink]="['/profile', user.userId]" class="btn btn-primary">View Profile</button>
+        <button [routerLink]="['/user-profile', user.userId]" class="btn btn-primary">View Profile</button>
         <button class="btn btn-secondary">Message</button>
       </div>
     </div>

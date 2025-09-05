@@ -1,10 +1,10 @@
-import { Component,OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common'; 
 import { Admin } from '../../services/admin';
 
 @Component({
   selector: 'app-admin-dashboard',
-  standalone:true,
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css'
@@ -24,15 +24,15 @@ export class AdminDashboard implements OnInit {
   }
 
   loadStats(): void {
-    // You'll need to implement these methods in your AdminService
+    // Load users count
     this.admin.getUsers().subscribe(users => {
       this.stats.totalUsers = users.length;
     });
 
-    this.admin.getPendingPosts().subscribe(posts => {
-      this.stats.pendingPosts = posts.length;
-    });
+    // Note: Pending posts requires backend endpoint
+    this.stats.pendingPosts = 0; // TODO: Add when backend supports it
 
+    // Load reports count
     this.admin.getReportedUsers().subscribe(reports => {
       this.stats.reportedUsers = reports.length;
     });

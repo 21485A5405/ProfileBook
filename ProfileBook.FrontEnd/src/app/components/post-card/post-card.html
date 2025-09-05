@@ -1,48 +1,43 @@
 <div class="post-card">
   <div class="post-header">
-    <img [src]="post.profileImage || 'assets/default-avatar.png'" class="post-avatar" alt="Profile">
+    <img src="assets/default-avatar.png" class="profile-pic" alt="Profile">
     <div class="post-user-info">
-      <h4>{{ post.username }}</h4>
-      <span class="post-time">{{ post.createdDate | date:'medium' }}</span>
+      <h4>{{ post.user }}</h4>
+      <span class="post-time">{{ post.createdAt | date:'medium' }}</span>
     </div>
   </div>
-
+  
   <div class="post-content">
     <p>{{ post.content }}</p>
+    <img *ngIf="post.postImage" [src]="post.postImage" class="post-image" alt="Post image">
   </div>
-
-  <img *ngIf="post.postImage" [src]="post.postImage" class="post-image" alt="Post image">
-
-  <div class="post-stats">
-    <span>{{ post.likes }} likes</span>
-    <span>{{ post.comments.length }} comments</span>
-  </div>
-
+  
   <div class="post-actions">
-    <button (click)="onLike()" [class.liked]="post.isLiked" class="action-btn">
-      {{ post.isLiked ? '❤️ Liked' : '🤍 Like' }}
-    </button>
-    <button (click)="toggleComments()" class="action-btn">
-      💬 Comment
-    </button>
-    <button class="action-btn">↗️ Share</button>
+    <div class="action-stats">
+      <span>{{ post.likeCount }} likes</span>
+      <span>{{ post.commentCount }} comments</span>
+    </div>
+    
+    <div class="action-buttons">
+      <button (click)="onLike()" [class.liked]="post.isLikedByCurrentUser" class="action-btn">
+        {{ post.isLikedByCurrentUser ? '❤️ Liked' : '🤍 Like' }}
+      </button>
+      <button (click)="toggleComments()" class="action-btn">💬 Comment</button>
+    </div>
   </div>
-
+  
   <div *ngIf="showComments" class="comments-section">
-    <div *ngFor="let comment of post.comments" class="comment">
-      <strong>{{ comment.username }}:</strong> 
-      <span>{{ comment.content }}</span>
-      <small class="comment-time">{{ comment.createdDate | date:'short' }}</small>
+    <div class="comments-list">
+      <div *ngFor="let comment of comments" class="comment">
+        <strong>{{ comment.username }}:</strong> 
+        <span>{{ comment.content }}</span>
+        <small class="comment-time">{{ comment.createdAt | date:'short' }}</small>
+      </div>
     </div>
     
     <div class="add-comment">
-      <input 
-        type="text" 
-        [(ngModel)]="newComment" 
-        placeholder="Write a comment..." 
-        (keyup.enter)="addComment()"
-        class="comment-input">
-      <button (click)="addComment()" class="btn-comment">Post</button>
+      <input [(ngModel)]="newComment" placeholder="Write a comment..." class="comment-input">
+      <button (click)="addComment()" [disabled]="!newComment.trim()" class="comment-btn">Post</button>
     </div>
   </div>
 </div>
